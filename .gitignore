@@ -1,0 +1,15 @@
+# Java
+*.class
+
+# IntelliJ
+.idea/
+
+# Build files
+out/
+target/
+
+# Generated files
+GeneratedTests.java
+
+# Logs
+*.log
