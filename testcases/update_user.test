@@ -1,0 +1,16 @@
+config {
+    base_url = "http://localhost:8080";
+    header "Content-Type" = "application/json";
+    header "X-App" = "TestLangDemo";
+}
+
+let id = 42;
+
+test UpdateUser {
+    PUT "/api/users/$id" {
+        body = "{ \"role\": \"Moderator\" }";
+    }
+    expect status = 200;
+    expect body contains "\"updated\":true";
+    expect body contains "\"role\":\"Moderator\"";
+}

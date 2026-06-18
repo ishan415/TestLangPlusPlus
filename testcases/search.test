@@ -1,0 +1,14 @@
+config {
+    base_url = "http://localhost:8080";
+    header "Content-Type" = "application/json";
+    header "X-App" = "TestLangDemo";
+}
+
+let id = 42;
+
+test SearchUser {
+    GET "/api/users/$id";
+    expect status = 200;
+    expect header "Content-Type" contains "json";
+    expect body contains "\"id\":42";
+}

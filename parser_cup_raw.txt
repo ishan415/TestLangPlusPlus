@@ -1,0 +1,194 @@
+import java.util.*;
+
+parser code {:
+    static class Expect {
+        String kind; // status, headerContains, bodyContains
+        Integer status;
+        String headerName;
+        String contains;
+    }
+    static class TestDef {
+        String name;
+        String method;
+        String path;
+        String body;
+        java.util.List<Expect> expects = new java.util.ArrayList<>();
+    }
+
+    private java.util.Map<String,String> vars = new java.util.HashMap<>();
+    private String baseUrl = "http://localhost:8080";
+    private java.util.LinkedHashMap<String,String> headers = new java.util.LinkedHashMap<>();
+    private java.util.List<TestDef> tests = new java.util.ArrayList<>();
+    private TestDef cur = null;
+
+    private String interpolate(String s) {
+        StringBuilder res = new StringBuilder();
+        for (int i=0;i<s.length();) {
+            char c = s.charAt(i);
+            if (c=='$') {
+                int j=i+1;
+                while (j<s.length()) {
+                    char cj = s.charAt(j);
+                    if (Character.isLetterOrDigit(cj) || cj=='_') j++; else break;
+                }
+                String var = s.substring(i+1, j);
+                String val = vars.getOrDefault(var, "");
+                res.append(val);
+                i=j;
+            } else {
+                res.append(c);
+                i++;
+            }
+        }
+        return res.toString();
+    }
+
+    private static String qs(String s) {
+        if (s == null) return "\"\"";
+        String e = s.replace("\\", "\\\\").replace("\"", "\\\"");
+        return "\"" + e + "\"";
+    }
+
+    private String render() {
+        StringBuilder out = new StringBuilder();
+        out.append("import org.junit.jupiter.api.*;\n");
+        out.append("import static org.junit.jupiter.api.Assertions.*;\n");
+        out.append("import java.net.http.*;\n");
+        out.append("import java.net.*;\n");
+        out.append("import java.nio.charset.StandardCharsets;\n");
+        out.append("import java.time.Duration;\n");
+        out.append("import java.util.*;\n\n");
+
+        out.append("public class GeneratedTests {\n");
+        out.append("    static String BASE = ").append(qs(baseUrl)).append(";\n");
+        out.append("    static Map<String, String> DEFAULT_HEADERS = new HashMap<>();\n");
+        out.append("    static HttpClient client;\n\n");
+
+        out.append("    @BeforeAll\n");
+        out.append("    static void setup() {\n");
+        out.append("        client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();\n");
+        for (Map.Entry<String,String> e : headers.entrySet()) {
+            out.append("        DEFAULT_HEADERS.put(")
+               .append(qs(e.getKey()))
+               .append(", ")
+               .append(qs(e.getValue()))
+               .append(");\n");
+        }
+        out.append("    }\n\n");
+
+        for (TestDef t : tests) {
+            String mName = "test_" + t.name.replaceAll("[^A-Za-z0-9_]", "_");
+            out.append("    @Test\n");
+            out.append("    void ").append(mName).append("() throws Exception {\n");
+            out.append("        HttpRequest.Builder b = HttpRequest.newBuilder(URI.create(BASE + ")
+               .append(qs(interpolate(t.path)))
+               .append("))\n            .timeout(Duration.ofSeconds(10))");
+            if ("POST".equals(t.method) || "PUT".equals(t.method)) {
+                String body = t.body != null ? interpolate(t.body) : "";
+                out.append("\n            .").append(t.method).append("(HttpRequest.BodyPublishers.ofString(")
+                   .append(qs(body))
+                   .append("));\n");
+            } else if ("GET".equals(t.method) || "DELETE".equals(t.method)) {
+                out.append("\n            .").append(t.method).append("();\n");
+            } else {
+                out.append(";\n");
+            }
+            out.append("\n        for (var e : DEFAULT_HEADERS.entrySet()) b.header(e.getKey(), e.getValue());\n");
+            out.append("\n        HttpResponse<String> resp = client.send(b.build(), HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));\n\n");
+            for (Expect ex : t.expects) {
+                if ("status".equals(ex.kind)) {
+                    out.append("        assertEquals(").append(ex.status).append(", resp.statusCode());\n");
+                } else if ("headerContains".equals(ex.kind)) {
+                    out.append("        assertTrue(resp.headers().firstValue(")
+                       .append(qs(ex.headerName))
+                       .append(").orElse(\"\").contains(")
+                       .append(qs(ex.contains))
+                       .append("));\n");
+                } else if ("bodyContains".equals(ex.kind)) {
+                    out.append("        assertTrue(resp.body().contains(")
+                       .append(qs(ex.contains))
+                       .append("));\n");
+                }
+            }
+            out.append("    }\n\n");
+        }
+
+        out.append("}\n");
+        return out.toString();
+    }
+
+    public String getGeneratedTests() { return render(); }
+:};
+
+terminal String IDENTIFIER, STRING, VARREF;
+terminal Integer NUMBER;
+terminal CONFIG, LET, TEST, GET, POST, PUT, DELETE, HEADER, BODY, EXPECT, STATUS, BASE_URL, CONTAINS;
+terminal LBRACE, RBRACE, SEMI, EQ;
+
+non terminal program, items, item, config_block, config_entries, config_entry, let_stmt, test_block, test_content, request, post_request, assertions, assertion;
+
+start with program;
+
+program ::= items;
+
+items ::= items item
+       | /* empty */
+       ;
+
+item ::= config_block
+      | let_stmt
+      | test_block
+      ;
+
+config_block ::= CONFIG LBRACE config_entries RBRACE;
+
+config_entries ::= config_entries config_entry
+                 | /* empty */
+                 ;
+
+config_entry ::= BASE_URL EQ STRING:s SEMI
+               {: baseUrl = s; :}
+               | HEADER STRING:hname EQ STRING:hval SEMI
+               {: headers.put(hname, hval); :}
+               ;
+
+let_stmt ::= LET IDENTIFIER:name EQ STRING:s SEMI
+           {: vars.put(name, s); :}
+           | LET IDENTIFIER:name EQ NUMBER:n SEMI
+           {: vars.put(name, Integer.toString(n.intValue())); :}
+           ;
+
+test_block ::= TEST IDENTIFIER:tname {: cur = new TestDef(); cur.name = tname; :} LBRACE test_content RBRACE
+             {: tests.add(cur); cur = null; :}
+             ;
+
+test_content ::= request assertions
+               | post_request assertions
+               | request
+               | post_request
+               ;
+
+request ::= GET STRING:path SEMI
+          {: cur.method = "GET"; cur.path = path; :}
+          | DELETE STRING:path SEMI
+          {: cur.method = "DELETE"; cur.path = path; :}
+          ;
+
+post_request ::= POST STRING:path LBRACE BODY EQ STRING:b SEMI RBRACE
+               {: cur.method = "POST"; cur.path = path; cur.body = b; :}
+               | PUT STRING:path LBRACE BODY EQ STRING:b SEMI RBRACE
+               {: cur.method = "PUT"; cur.path = path; cur.body = b; :}
+               ;
+
+assertions ::= assertions assertion
+             | assertion
+             ;
+
+assertion ::= EXPECT STATUS EQ NUMBER:s SEMI
+            {: Expect ex = new Expect(); ex.kind = "status"; ex.status = s; cur.expects.add(ex); :}
+            | EXPECT HEADER STRING:h CONTAINS STRING:c SEMI
+            {: Expect ex = new Expect(); ex.kind = "headerContains"; ex.headerName = h; ex.contains = c; cur.expects.add(ex); :}
+            | EXPECT BODY CONTAINS STRING:c SEMI
+            {: Expect ex = new Expect(); ex.kind = "bodyContains"; ex.contains = c; cur.expects.add(ex); :}
+            ;
+

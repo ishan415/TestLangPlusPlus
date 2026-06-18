@@ -1,0 +1,176 @@
+ 395:             }
+ 396:           return CUP$parser$result;
+ 397: 
+ 398:           /*. . . . . . . . . . . . . . . . . . . .*/
+ 399:           case 10: // config_entry ::= BASE_URL EQ STRING SEMI 
+ 400:             {
+ 401:               Object RESULT =null;
+ 402: 		 baseUrl = (String)$3; 
+ 403:               CUP$parser$result = parser.getSymbolFactory().newSymbol("config_entry",5, ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-3)), ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), RESULT);
+ 404:             }
+ 405:           return CUP$parser$result;
+ 406: 
+ 407:           /*. . . . . . . . . . . . . . . . . . . .*/
+ 408:           case 11: // config_entry ::= HEADER STRING EQ STRING SEMI 
+ 409:             {
+ 410:               Object RESULT =null;
+ 411: 		 headers.put((String)$2, (String)$4); 
+ 412:               CUP$parser$result = parser.getSymbolFactory().newSymbol("config_entry",5, ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-4)), ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), RESULT);
+ 413:             }
+ 414:           return CUP$parser$result;
+ 415: 
+ 416:           /*. . . . . . . . . . . . . . . . . . . .*/
+ 417:           case 12: // let_stmt ::= LET IDENTIFIER EQ STRING SEMI 
+ 418:             {
+ 419:               Object RESULT =null;
+ 420: 		 vars.put((String)$2, (String)$4); 
+ 421:               CUP$parser$result = parser.getSymbolFactory().newSymbol("let_stmt",6, ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-4)), ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), RESULT);
+ 422:             }
+ 423:           return CUP$parser$result;
+ 424: 
+ 425:           /*. . . . . . . . . . . . . . . . . . . .*/
+ 426:           case 13: // let_stmt ::= LET IDENTIFIER EQ NUMBER SEMI 
+ 427:             {
+ 428:               Object RESULT =null;
+ 429: 		 vars.put((String)$2, Integer.toString(((Integer)$4).intValue())); 
+ 430:               CUP$parser$result = parser.getSymbolFactory().newSymbol("let_stmt",6, ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-4)), ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), RESULT);
+ 431:             }
+ 432:           return CUP$parser$result;
+ 433: 
+ 434:           /*. . . . . . . . . . . . . . . . . . . .*/
+ 435:           case 14: // NT$0 ::= 
+ 436:             {
+ 437:               Object RESULT =null;
+ 438:  cur = new TestDef(); cur.name = (String)$2; 
+ 439:               CUP$parser$result = parser.getSymbolFactory().newSymbol("NT$0",13, ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), RESULT);
+ 440:             }
+ 441:           return CUP$parser$result;
+ 442: 
+ 443:           /*. . . . . . . . . . . . . . . . . . . .*/
+ 444:           case 15: // test_block ::= TEST IDENTIFIER NT$0 LBRACE test_content RBRACE 
+ 445:             {
+ 446:               Object RESULT =null;
+ 447:               // propagate RESULT from NT$0
+ 448:                 RESULT = (Object) ((java_cup.runtime.Symbol) CUP$parser$stack.elementAt(CUP$parser$top-3)).value;
+ 449: 		 tests.add(cur); cur = null; 
+ 450:               CUP$parser$result = parser.getSymbolFactory().newSymbol("test_block",7, ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-5)), ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), RESULT);
+ 451:             }
+ 452:           return CUP$parser$result;
+ 453: 
+ 454:           /*. . . . . . . . . . . . . . . . . . . .*/
+ 455:           case 16: // test_content ::= request assertions 
+ 456:             {
+ 457:               Object RESULT =null;
+ 458: 
+ 459:               CUP$parser$result = parser.getSymbolFactory().newSymbol("test_content",8, ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-1)), ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), RESULT);
+ 460:             }
+ 461:           return CUP$parser$result;
+ 462: 
+ 463:           /*. . . . . . . . . . . . . . . . . . . .*/
+ 464:           case 17: // test_content ::= post_request assertions 
+ 465:             {
+ 466:               Object RESULT =null;
+ 467: 
+ 468:               CUP$parser$result = parser.getSymbolFactory().newSymbol("test_content",8, ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-1)), ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), RESULT);
+ 469:             }
+ 470:           return CUP$parser$result;
+ 471: 
+ 472:           /*. . . . . . . . . . . . . . . . . . . .*/
+ 473:           case 18: // test_content ::= request 
+ 474:             {
+ 475:               Object RESULT =null;
+ 476: 
+ 477:               CUP$parser$result = parser.getSymbolFactory().newSymbol("test_content",8, ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), RESULT);
+ 478:             }
+ 479:           return CUP$parser$result;
+ 480: 
+ 481:           /*. . . . . . . . . . . . . . . . . . . .*/
+ 482:           case 19: // test_content ::= post_request 
+ 483:             {
+ 484:               Object RESULT =null;
+ 485: 
+ 486:               CUP$parser$result = parser.getSymbolFactory().newSymbol("test_content",8, ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), RESULT);
+ 487:             }
+ 488:           return CUP$parser$result;
+ 489: 
+ 490:           /*. . . . . . . . . . . . . . . . . . . .*/
+ 491:           case 20: // request ::= GET STRING SEMI 
+ 492:             {
+ 493:               Object RESULT =null;
+ 494: 		 cur.method = "GET"; cur.path = (String)$2; 
+ 495:               CUP$parser$result = parser.getSymbolFactory().newSymbol("request",9, ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-2)), ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), RESULT);
+ 496:             }
+ 497:           return CUP$parser$result;
+ 498: 
+ 499:           /*. . . . . . . . . . . . . . . . . . . .*/
+ 500:           case 21: // request ::= DELETE STRING SEMI 
+ 501:             {
+ 502:               Object RESULT =null;
+ 503: 		 cur.method = "DELETE"; cur.path = (String)$2; 
+ 504:               CUP$parser$result = parser.getSymbolFactory().newSymbol("request",9, ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-2)), ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), RESULT);
+ 505:             }
+ 506:           return CUP$parser$result;
+ 507: 
+ 508:           /*. . . . . . . . . . . . . . . . . . . .*/
+ 509:           case 22: // post_request ::= POST STRING LBRACE BODY EQ STRING SEMI RBRACE 
+ 510:             {
+ 511:               Object RESULT =null;
+ 512: 		 cur.method = "POST"; cur.path = (String)$2; cur.body = (String)$6; 
+ 513:               CUP$parser$result = parser.getSymbolFactory().newSymbol("post_request",10, ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-7)), ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), RESULT);
+ 514:             }
+ 515:           return CUP$parser$result;
+ 516: 
+ 517:           /*. . . . . . . . . . . . . . . . . . . .*/
+ 518:           case 23: // post_request ::= PUT STRING LBRACE BODY EQ STRING SEMI RBRACE 
+ 519:             {
+ 520:               Object RESULT =null;
+ 521: 		 cur.method = "PUT"; cur.path = (String)$2; cur.body = (String)$6; 
+ 522:               CUP$parser$result = parser.getSymbolFactory().newSymbol("post_request",10, ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-7)), ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), RESULT);
+ 523:             }
+ 524:           return CUP$parser$result;
+ 525: 
+ 526:           /*. . . . . . . . . . . . . . . . . . . .*/
+ 527:           case 24: // assertions ::= assertions assertion 
+ 528:             {
+ 529:               Object RESULT =null;
+ 530: 
+ 531:               CUP$parser$result = parser.getSymbolFactory().newSymbol("assertions",11, ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-1)), ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), RESULT);
+ 532:             }
+ 533:           return CUP$parser$result;
+ 534: 
+ 535:           /*. . . . . . . . . . . . . . . . . . . .*/
+ 536:           case 25: // assertions ::= assertion 
+ 537:             {
+ 538:               Object RESULT =null;
+ 539: 
+ 540:               CUP$parser$result = parser.getSymbolFactory().newSymbol("assertions",11, ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), RESULT);
+ 541:             }
+ 542:           return CUP$parser$result;
+ 543: 
+ 544:           /*. . . . . . . . . . . . . . . . . . . .*/
+ 545:           case 26: // assertion ::= EXPECT STATUS EQ NUMBER SEMI 
+ 546:             {
+ 547:               Object RESULT =null;
+ 548: 		 Expect ex = new Expect(); ex.kind = "status"; ex.status = ((Integer)$4); cur.expects.add(ex); 
+ 549:               CUP$parser$result = parser.getSymbolFactory().newSymbol("assertion",12, ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-4)), ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), RESULT);
+ 550:             }
+ 551:           return CUP$parser$result;
+ 552: 
+ 553:           /*. . . . . . . . . . . . . . . . . . . .*/
+ 554:           case 27: // assertion ::= EXPECT HEADER STRING CONTAINS STRING SEMI 
+ 555:             {
+ 556:               Object RESULT =null;
+ 557: 		 Expect ex = new Expect(); ex.kind = "headerContains"; ex.headerName = (String)$3; ex.contains = (String)$5; cur.expects.add(ex); 
+ 558:               CUP$parser$result = parser.getSymbolFactory().newSymbol("assertion",12, ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-5)), ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), RESULT);
+ 559:             }
+ 560:           return CUP$parser$result;
+ 561: 
+ 562:           /*. . . . . . . . . . . . . . . . . . . .*/
+ 563:           case 28: // assertion ::= EXPECT BODY CONTAINS STRING SEMI 
+ 564:             {
+ 565:               Object RESULT =null;
+ 566: 		 Expect ex = new Expect(); ex.kind = "bodyContains"; ex.contains = (String)$4; cur.expects.add(ex); 
+ 567:               CUP$parser$result = parser.getSymbolFactory().newSymbol("assertion",12, ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-4)), ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), RESULT);
+ 568:             }
+ 569:           return CUP$parser$result;
+ 570: 

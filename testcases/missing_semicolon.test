@@ -1,0 +1,15 @@
+
+
+config {
+    base_url = "http://localhost:8080";
+    header "Content-Type" = "application/json";
+    header "X-App" = "TestLangDemo";
+}
+
+let id = 42;
+
+test MissingSemicolon {
+    GET "/api/users/$id"  // missing semicolon
+    expect status = 200;
+}
+
